@@ -433,9 +433,12 @@ cv.addEventListener("pointermove",e=>{
 const parallax={x:0,y:0};
 // two-finger pinch / mouse wheel zoom inside the room
 const touches=new Map();let pinch=null,zoom=1,zoomT=1,noTapUntil=0;
-cv.addEventListener("pointerdown",e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener("pointerdown",e=>{if(e.isPrimary){touches.clear();pinch=null}touches.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(touches.size===2&&mode==="room"&&!active){const [a,b]=[...touches.values()];pinch={d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z0:zoomT};down=null;dragged=99;return}
   down={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT};dragged=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+// a finger lifted outside the canvas must not leave a stale touch behind (it would turn every later drag into a pinch)
+addEventListener("pointerup",e=>{if(e.target!==cv&&touches.delete(e.pointerId)&&touches.size<2&&pinch){pinch=null;noTapUntil=performance.now()+350}},true);
+addEventListener("pointercancel",e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null},true);
 cv.addEventListener("pointercancel",e=>{touches.delete(e.pointerId);if(touches.size<2&&pinch){pinch=null;noTapUntil=performance.now()+350}down=null});
 cv.addEventListener("wheel",e=>{if(mode!=="room"||active)return;e.preventDefault();zoomT=Math.max(1,Math.min(2.4,zoomT*Math.exp(-e.deltaY*.0015)))},{passive:false});
 cv.addEventListener("pointerup",e=>{
