@@ -89,7 +89,7 @@ const D={
 "card.role":{zh:"我是 HB，一位 AI Product Builder：把工作中的痛點，做成真的有人在用的 AI 產品。背後是 11 年 IT 系統與資料經驗。",en:"I'm HB, an AI Product Builder: I turn real pain points at work into AI products people actually use, backed by 11+ years in IT systems and data.",th:"ผมชื่อ HB เป็น AI Product Builder: เปลี่ยนปัญหาจริงในงานให้เป็นผลิตภัณฑ์ AI ที่มีคนใช้งานจริง โดยมีประสบการณ์ระบบไอทีและข้อมูลกว่า 11 ปี"},
 "card.m1":{zh:"<b>1 天 → 30 分</b>紀錄簡報製作時間縮短約 94%",en:"<b>1 day → 30 min</b>record-deck time cut by about 94%",th:"<b>1 วัน → 30 นาที</b>ลดเวลาทำสไลด์บันทึกลงราว 94%"},
 "card.m2":{zh:"<b>半天 → 15 分</b>主管月會報告簡報製作時間縮短約 94%",en:"<b>Half a day → 15 min</b>managers' monthly report deck, about 94% faster",th:"<b>ครึ่งวัน → 15 นาที</b>ลดเวลาทำสไลด์รายงานประจำเดือนของหัวหน้าลงราว 94%"},
-"card.m3":{zh:"<b>5 支</b>AI Agent Skill 上線",en:"<b>5</b>AI agent skills live",th:"<b>5</b>AI Agent Skill ใช้งานจริง"},
+"card.m3":{zh:"<b>5 個</b>AI 自動化流程上線",en:"<b>5</b>AI workflows live",th:"<b>5</b>กระบวนการอัตโนมัติด้วย AI ใช้งานจริง"},
 "card.quick":{zh:"1 分鐘看重點",en:"1-minute overview",th:"ภาพรวม 1 นาที"},
 "card.lab":{zh:"進入實驗室看證據",en:"Enter the lab for proof",th:"เข้าห้องแล็บดูหลักฐาน"},
 "sec.impact":{zh:"效益",en:"Impact",th:"ผลลัพธ์"},
