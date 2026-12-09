@@ -599,7 +599,8 @@ ${i}`,
   tech:["Three.js","Web Audio","GitHub Pages","Agent 協作"],
   lab:{kind:"projects",items:[
     ["3D 角色扮演遊戲","瀏覽器裡的 3D RPG：村莊、角色與 48 個模型，共 107 個檔案。","https://claude.ai/artifact/NECNGr5WUk2tu6J6zQeNDj"],
-    ["沖繩自駕旅遊網站","7 天行程、開場動畫與海浪音效，部署在 GitHub Pages。","https://hby0413.github.io/okinawa-trip-2027/"]
+    ["沖繩自駕旅遊網站","7 天行程、開場動畫與海浪音效，部署在 GitHub Pages。","https://hby0413.github.io/okinawa-trip-2027/"],
+    ["OCR 道具辨識工具","內容較完整，獨立放在 EXP-08：截圖辨識道具名稱、查詢掉落與商店資訊。","#ocr"]
   ]}
 }
 ];
@@ -1035,8 +1036,9 @@ function renderMask(raw){
 }
 
 /* remember where the visitor was before following a link out of the lab, so coming back reopens that spot */
-document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="vision.html"]');if(!a)return;
-  try{sessionStorage.setItem("ailab.ret",JSON.stringify({id:(window.__lab&&__lab.active)||"demos",t:Date.now()}))}catch(e){}},true);
+document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="vision.html"],a[href^="profile.html"]');if(!a)return;
+  const L=window.__lab,vis=/^vision/.test(a.getAttribute("href"));if(!vis&&!(L&&L.mode==="room"))return;
+  try{sessionStorage.setItem("ailab.ret",JSON.stringify({id:(L&&L.active)||(vis?"demos":"room"),t:Date.now()}))}catch(e){}},true);
 /* ---------- carousel ---------- */
 function initCarousel(){
   const slides=[...track.querySelectorAll(".slide")],tabs=document.getElementById("tabs"),dots=document.getElementById("dots");

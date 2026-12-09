@@ -642,6 +642,7 @@ fontsReady.then(()=>new Promise(r=>setTimeout(r,quick?100:900))).then(()=>{
   setTimeout(()=>{$("loader").classList.add("hide");mode="entrance";$("entryUI").classList.remove("hide");setStage();nameDrawT=1;document.body.classList.add("focus-in");setTimeout(()=>document.body.classList.add("focused"),60);if(!reduce){const v=views.entrance();cam.position.copy(v.pos.clone().add(new T.Vector3(1.5,2.2,10)));look.copy(v.look);cam.fov=v.fov+8;camT=1;flyTo(v,2.6)}
     if(returnTo){pending=ST.some(s=>s.id===returnTo)?returnTo:null;enterRoom(true)}
     // a link that names the room or one of its stations (e.g. from the 1-minute page) lands right there, not back at the door
+    else if(startHash==="return"){pending="demos";enterRoom(true)}
     else if(startHash==="room"||ST.some(x=>x.id===startHash)){pending=startHash==="room"?null:startHash;enterRoom(true)}
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   },500);
