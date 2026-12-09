@@ -488,15 +488,15 @@ X.th.gov={facet:"การกำกับดูแล AI",title:"ด่านป
 X.en.build={facet:"Building with AI",title:"Other Projects Built with AI",gain:"Idea → <strong>live product</strong>",
   purpose:"Outside work I use AI agents to turn ideas straight into working websites and tools, practising how to break down requirements, direct an agent and verify the result. This lab itself was built the same way. The OCR item finder is a fuller case, so it has its own entry as experiment 08.",
   steps:["Break the idea into small, testable steps","Direct the agent to build, testing and fixing step by step","Deploy and keep iterating"],
-  effect:{type:"kpi",items:[["7","GitHub projects"],["3D · web · audio","different stacks"]]},
+  effect:{type:"kpi",items:[["3","projects you can open"],["3D · web · tools","different stacks"]]},
   tech:["Three.js","Web Audio","GitHub Pages","Agent collaboration"],
-  lab:{items:[["3D role-playing game","A browser 3D RPG: village, characters and 48 models, 107 files in total."],["Okinawa road-trip site","7-day itinerary, intro animation and ocean sounds, deployed on GitHub Pages."],["OCR item-recognition tool","The most complete of these, so it has its own spot as EXP-08: reads item names from screenshots and looks up drops and shops."]]}};
+  lab:{items:[["3D role-playing game","A browser 3D RPG: village, characters and 48 models, 107 files in total."],["Okinawa road-trip site","7-day itinerary, intro animation and ocean sounds, deployed on GitHub Pages."],["Camera stability check","Checks in the browser whether a webcam feed stays steady; after repeated failures it offers a video call with support."],["OCR item-recognition tool","The most complete of these, so it has its own spot as EXP-08: reads item names from screenshots and looks up drops and shops."]]}};
 X.th.build={facet:"สร้างงานร่วมกับ AI",title:"ผลงานอื่นที่พัฒนาด้วย AI",gain:"ไอเดีย → <strong>ผลงานที่ใช้งานจริง</strong>",
   purpose:"นอกเวลางาน ผมใช้ AI Agent เปลี่ยนไอเดียเป็นเว็บไซต์และเครื่องมือที่ใช้ได้จริง เพื่อฝึกแยกความต้องการ สั่งงาน Agent และตรวจสอบผลลัพธ์ ห้องแล็บนี้ก็สร้างด้วยวิธีเดียวกัน ส่วนเครื่องมือ OCR ค้นหาไอเท็มมีรายละเอียดมากกว่า จึงแยกเป็นการทดลองที่ 08",
   steps:["แยกไอเดียเป็นขั้นตอนเล็ก ๆ ที่ตรวจสอบได้","สั่ง Agent ลงมือทำ ทดสอบและแก้ไขทีละขั้น","ปรับใช้จริงและพัฒนาต่อเนื่อง"],
-  effect:{type:"kpi",items:[["7","โปรเจกต์บน GitHub"],["3D · เว็บ · เสียง","เทคโนโลยีหลากหลาย"]]},
+  effect:{type:"kpi",items:[["3","ผลงานที่เปิดใช้ได้จริง"],["3D · เว็บ · เครื่องมือ","เทคโนโลยีหลากหลาย"]]},
   tech:["Three.js","Web Audio","GitHub Pages","ทำงานร่วมกับ Agent"],
-  lab:{items:[["เกมเล่นตามบทบาท 3D","เกม RPG 3D บนเบราว์เซอร์: หมู่บ้าน ตัวละคร และโมเดล 48 ชิ้น รวม 107 ไฟล์"],["เว็บไซต์ทริปขับรถเที่ยวโอกินาวา","แผนเที่ยว 7 วัน แอนิเมชันเปิด และเสียงคลื่น ใช้งานบน GitHub Pages"],["เครื่องมือจดจำไอเทมด้วย OCR","ผลงานที่สมบูรณ์ที่สุด จึงแยกไว้เป็น EXP-08: อ่านชื่อไอเทมจากภาพหน้าจอ และค้นหาข้อมูลการดรอปและร้านค้า"]]}};
+  lab:{items:[["เกมเล่นตามบทบาท 3D","เกม RPG 3D บนเบราว์เซอร์: หมู่บ้าน ตัวละคร และโมเดล 48 ชิ้น รวม 107 ไฟล์"],["เว็บไซต์ทริปขับรถเที่ยวโอกินาวา","แผนเที่ยว 7 วัน แอนิเมชันเปิด และเสียงคลื่น ใช้งานบน GitHub Pages"],["ตรวจความเสถียรของกล้อง","ตรวจในเบราว์เซอร์ว่าภาพจากเว็บแคมนิ่งหรือไม่ หากทดสอบไม่ผ่านหลายครั้งจะเชื่อมต่อวิดีโอคอลกับฝ่ายบริการได้ทันที"],["เครื่องมือจดจำไอเทมด้วย OCR","ผลงานที่สมบูรณ์ที่สุด จึงแยกไว้เป็น EXP-08: อ่านชื่อไอเทมจากภาพหน้าจอ และค้นหาข้อมูลการดรอปและร้านค้า"]]}};
 
 
 /* pain point → solution framing */
