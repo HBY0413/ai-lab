@@ -411,17 +411,31 @@ document.addEventListener("keydown",e=>{
 const ray=new T.Raycaster(),ndc=new T.Vector2(),tip=$("tip");let hover=null,down=null,dragged=0;
 function pick(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   if(mode==="entrance"){const h=ray.intersectObjects([...doorL.children,...doorR.children],false)[0];return h?"door":null}
-  if(mode!=="room")return null;const h=ray.intersectObjects(pickables,false)[0];return h?h.object.userData.station:null}
+  if(mode!=="room")return null;const h=ray.intersectObjects(pickables,false)[0];if(h)return h.object.userData.station;
+  // fingers are imprecise: a tap that just misses still opens the nearest sign
+  if(e.pointerType!=="touch")return null;let best=null,bd=34;const v=new T.Vector3();
+  for(const id in labelMeshes){labelMeshes[id].getWorldPosition(v);v.project(cam);if(v.z>1)continue;const sx=(v.x+1)/2*r.width+r.left,sy=(1-v.y)/2*r.height+r.top,d=Math.hypot(sx-e.clientX,sy-e.clientY);if(d<bd){bd=d;best=id}}
+  return best}
 cv.addEventListener("pointermove",e=>{
   const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;
-  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;dragged=Math.max(dragged,Math.hypot(dx,dy));if(dragged>5){yawT=Math.max(-.55,Math.min(.55,down.yaw-dx/innerWidth*1.6));pitchT=Math.max(-.12,Math.min(.18,down.pitch+dy/innerHeight*.5));cv.style.cursor="grabbing"}return}
+  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){if(touches.size>=2){const [a,b]=[...touches.values()];zoomT=Math.max(1,Math.min(2.4,pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0))}return}
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;dragged=Math.max(dragged,Math.hypot(dx,dy));if(dragged>5){const YM=mode==="room"?.75:.55;yawT=Math.max(-YM,Math.min(YM,down.yaw-dx/innerWidth*(innerWidth<700?3.2:2.4)));pitchT=Math.max(-.15,Math.min(mode==="room"?.32:.18,down.pitch+dy/innerHeight*.9));cv.style.cursor="grabbing"}return}
   const id=pick(e);hover=id;cv.style.cursor=id?"pointer":"grab";
   if(id&&id!=="door"&&!active){const s=ST.find(x=>x.id===id);tip.textContent=`${s.no} · ${s.title}`;tip.style.display="block";tip.style.left=e.clientX+"px";tip.style.top=e.clientY+"px"}else tip.style.display="none";
   parallax.x=nx;parallax.y=ny;
 });
 const parallax={x:0,y:0};
-cv.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT};dragged=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+// two-finger pinch / mouse wheel zoom inside the room
+const touches=new Map();let pinch=null,zoom=1,zoomT=1,noTapUntil=0;
+cv.addEventListener("pointerdown",e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size===2&&mode==="room"&&!active){const [a,b]=[...touches.values()];pinch={d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z0:zoomT};down=null;dragged=99;return}
+  down={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT};dragged=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointercancel",e=>{touches.delete(e.pointerId);if(touches.size<2&&pinch){pinch=null;noTapUntil=performance.now()+350}down=null});
+cv.addEventListener("wheel",e=>{if(mode!=="room"||active)return;e.preventDefault();zoomT=Math.max(1,Math.min(2.4,zoomT*Math.exp(-e.deltaY*.0015)))},{passive:false});
 cv.addEventListener("pointerup",e=>{
+  touches.delete(e.pointerId);if(pinch){if(touches.size<2){pinch=null;noTapUntil=performance.now()+350}return}
+  if(performance.now()<noTapUntil){down=null;return}
   const wasDrag=dragged>6;down=null;cv.style.cursor="grab";
   if(wasDrag)return;
   const id=pick(e);
@@ -450,11 +464,12 @@ function frame(now){
   entranceScrub(dt);
   if(camT<1&&camFrom){camT=reduce?1:Math.max(0,Math.min(1,(now-camStart)/(camDur*1000)));const k=ease(camT);cam.position.lerpVectors(camFrom.pos,camTo.pos,k);look.lerpVectors(camFrom.look,camTo.look,k);cam.fov=camFrom.fov+(camTo.fov-camFrom.fov)*k}
   // gentle look-around: drag offsets + pointer parallax
-  yaw+=(yawT-yaw)*Math.min(1,dt*5);pitch+=(pitchT-pitch)*Math.min(1,dt*5);
-  if(!down){yawT*=active?.9:.995;pitchT*=active?.9:.995;if(Math.abs(yawT)<2e-4)yawT=0;if(Math.abs(pitchT)<2e-4)pitchT=0}
+  {const f=Math.min(1,dt*(down?16:5));yaw+=(yawT-yaw)*f;pitch+=(pitchT-pitch)*f}
+  if(!down&&!pinch){const k=active?Math.pow(.9,dt*60):(mode==="room"?1:Math.pow(.995,dt*60));yawT*=k;pitchT*=k;if(active)zoomT=1+(zoomT-1)*Math.pow(.9,dt*60);if(Math.abs(yawT)<2e-4)yawT=0;if(Math.abs(pitchT)<2e-4)pitchT=0;if(zoomT-1<1e-3)zoomT=1}
+  zoom+=(zoomT-zoom)*Math.min(1,dt*6);if(Math.abs(zoom-zoomT)<1e-3)zoom=zoomT;
   if(Math.abs(yaw-yawT)<2e-4)yaw=yawT;if(Math.abs(pitch-pitchT)<2e-4)pitch=pitchT;
   const base=cam.position.clone(),off=base.clone().sub(look);
-  const rot=new T.Matrix4().makeRotationY(yaw);off.applyMatrix4(rot);off.y+=pitch*off.length();
+  const rot=new T.Matrix4().makeRotationY(yaw);off.applyMatrix4(rot);off.y+=pitch*off.length();off.multiplyScalar(1/zoom);
   const px=reduce?0:parallax.x*.35,py=reduce?0:parallax.y*.2;
   const camPos=look.clone().add(off);
   const right=new T.Vector3().crossVectors(off.clone().normalize(),new T.Vector3(0,1,0)).normalize();
