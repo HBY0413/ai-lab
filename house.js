@@ -320,7 +320,7 @@ function stationView(id,centered){
 }
 let camFrom=null,camTo=views.entrance(),camT=1,look=camTo.look.clone();
 cam.position.copy(camTo.pos);cam.fov=camTo.fov;
-let camStart=0;function flyTo(v,dur=1.25){camFrom={pos:cam.position.clone(),look:look.clone(),fov:cam.fov};camTo=v;camT=0;camDur=dur;camStart=performance.now()}
+let camStart=0;function flyTo(v,dur=1.25){if(typeof panT!=="undefined")panT.set(0,0,0);camFrom={pos:cam.position.clone(),look:look.clone(),fov:cam.fov};camTo=v;camT=0;camDur=dur;camStart=performance.now()}
 let camDur=1.25;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
@@ -424,8 +424,10 @@ function pick(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r
 cv.addEventListener("pointermove",e=>{
   const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;
   if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch){if(touches.size>=2){const [a,b]=[...touches.values()];zoomT=Math.max(1,Math.min(2.4,pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0))}return}
-  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;dragged=Math.max(dragged,Math.hypot(dx,dy));if(dragged>5){const YM=mode==="room"?.75:.55;yawT=Math.max(-YM,Math.min(YM,down.yaw-dx/innerWidth*(innerWidth<700?3.2:2.4)));pitchT=Math.max(-.15,Math.min(mode==="room"?.32:.18,down.pitch+dy/innerHeight*.9));cv.style.cursor="grabbing"}return}
+  if(pinch){if(touches.size>=2){const [a,b]=[...touches.values()];zoomT=Math.max(1,Math.min(2.4,pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0));
+    // the spot between the fingers stays under the fingers: pinch zooms toward it, moving both fingers slides the view
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;anchorPan(pinch.p0,pinch.mx,pinch.my,pinch.z0,mx,my,zoomT)}return}
+  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;dragged=Math.max(dragged,Math.hypot(dx,dy));if(dragged>5&&down.pan){anchorPan(down.p0,down.x,down.y,zoomT,e.clientX,e.clientY,zoomT);cv.style.cursor="grabbing";return}if(dragged>5){const YM=mode==="room"?.75:.55;yawT=Math.max(-YM,Math.min(YM,down.yaw-dx/innerWidth*(innerWidth<700?3.2:2.4)));pitchT=Math.max(-.15,Math.min(mode==="room"?.32:.18,down.pitch+dy/innerHeight*.9));cv.style.cursor="grabbing"}return}
   const id=pick(e);hover=id;cv.style.cursor=id?"pointer":"grab";
   if(id&&id!=="door"&&!active){const s=ST.find(x=>x.id===id);tip.textContent=`${s.no} · ${s.title}`;tip.style.display="block";tip.style.left=e.clientX+"px";tip.style.top=e.clientY+"px"}else tip.style.display="none";
   parallax.x=nx;parallax.y=ny;
@@ -433,14 +435,25 @@ cv.addEventListener("pointermove",e=>{
 const parallax={x:0,y:0};
 // two-finger pinch / mouse wheel zoom inside the room
 const touches=new Map();let pinch=null,zoom=1,zoomT=1,noTapUntil=0;
+// pan: slides the point the camera orbits around, so corners cut off on a narrow (portrait) screen can be brought to the centre
+const pan=new T.Vector3(),panT=new T.Vector3(),_Y=new T.Vector3(0,1,0);
+function scrVec(dx,dy){ // screen pixels (unzoomed) -> ground-plane offset
+  const off=cam.position.clone().sub(look),d=off.length(),k=2*d*Math.tan(cam.fov*Math.PI/360)/innerHeight;
+  const fwd=off.clone().negate();fwd.y=0;fwd.normalize().applyAxisAngle(_Y,yaw);const right=new T.Vector3().crossVectors(fwd,_Y).normalize();
+  const tilt=Math.min(2.2,d/Math.max(.5,Math.abs(off.y)));
+  return right.multiplyScalar(dx*k).addScaledVector(fwd,-dy*k*tilt)}
+function clampPan(z){const L=5.2*(1-1/z)+.4;panT.x=Math.max(-L,Math.min(L,panT.x));panT.z=Math.max(-L,Math.min(L,panT.z));panT.y=0}
+function anchorPan(p0,sx0,sy0,z0,sx,sy,z){const cx=innerWidth/2,cy=innerHeight/2;
+  panT.copy(p0).add(scrVec(sx0-cx,sy0-cy).multiplyScalar(1/z0)).sub(scrVec(sx-cx,sy-cy).multiplyScalar(1/z));clampPan(z)}
 cv.addEventListener("pointerdown",e=>{if(e.isPrimary){touches.clear();pinch=null}touches.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(touches.size===2&&mode==="room"&&!active){const [a,b]=[...touches.values()];pinch={d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z0:zoomT};down=null;dragged=99;return}
-  down={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT};dragged=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  if(touches.size===2&&mode==="room"&&!active){const [a,b]=[...touches.values()];pinch={d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z0:zoomT,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,p0:panT.clone()};down=null;dragged=99;return}
+  down={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,p0:panT.clone(),pan:mode==="room"&&!active&&e.pointerType==="mouse"&&(e.button===2||e.shiftKey)};dragged=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 // a finger lifted outside the canvas must not leave a stale touch behind (it would turn every later drag into a pinch)
 addEventListener("pointerup",e=>{if(e.target!==cv&&touches.delete(e.pointerId)&&touches.size<2&&pinch){pinch=null;noTapUntil=performance.now()+350}},true);
 addEventListener("pointercancel",e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null},true);
 cv.addEventListener("pointercancel",e=>{touches.delete(e.pointerId);if(touches.size<2&&pinch){pinch=null;noTapUntil=performance.now()+350}down=null});
-cv.addEventListener("wheel",e=>{if(mode!=="room"||active)return;e.preventDefault();zoomT=Math.max(1,Math.min(2.4,zoomT*Math.exp(-e.deltaY*.0015)))},{passive:false});
+cv.addEventListener("wheel",e=>{if(mode!=="room"||active)return;e.preventDefault();const z0=zoomT;zoomT=Math.max(1,Math.min(2.4,zoomT*Math.exp(-e.deltaY*.0015)));anchorPan(panT.clone(),e.clientX,e.clientY,z0,e.clientX,e.clientY,zoomT)},{passive:false});
+cv.addEventListener("contextmenu",e=>{if(mode==="room")e.preventDefault()});
 cv.addEventListener("pointerup",e=>{
   touches.delete(e.pointerId);if(pinch){if(touches.size<2){pinch=null;noTapUntil=performance.now()+350}return}
   if(performance.now()<noTapUntil){down=null;return}
@@ -475,15 +488,17 @@ function frame(now){
   {const f=Math.min(1,dt*(down?16:5));yaw+=(yawT-yaw)*f;pitch+=(pitchT-pitch)*f}
   if(!down&&!pinch){const k=active?Math.pow(.9,dt*60):(mode==="room"?1:Math.pow(.995,dt*60));yawT*=k;pitchT*=k;if(active)zoomT=1+(zoomT-1)*Math.pow(.9,dt*60);if(Math.abs(yawT)<2e-4)yawT=0;if(Math.abs(pitchT)<2e-4)pitchT=0;if(zoomT-1<1e-3)zoomT=1}
   zoom+=(zoomT-zoom)*Math.min(1,dt*6);if(Math.abs(zoom-zoomT)<1e-3)zoom=zoomT;
-  {const off=mode==="room"&&!active&&(touring||zoomT>1.02||Math.abs(yawT)>.03||Math.abs(pitchT)>.03);if(off!==capOff){capOff=off;$("cap").classList.toggle("touring",off)}}
+  if(!pinch&&!(down&&down.pan)&&zoomT===1&&panT.lengthSq()>0){panT.multiplyScalar(Math.pow(.9,dt*60));if(panT.lengthSq()<1e-6)panT.set(0,0,0)}
+  pan.lerp(panT,Math.min(1,dt*(pinch||down?16:6)));if(pan.distanceToSquared(panT)<1e-8)pan.copy(panT);
+  {const off=mode==="room"&&!active&&(touring||zoomT>1.02||panT.lengthSq()>.01||Math.abs(yawT)>.03||Math.abs(pitchT)>.03);if(off!==capOff){capOff=off;$("cap").classList.toggle("touring",off)}}
   if(Math.abs(yaw-yawT)<2e-4)yaw=yawT;if(Math.abs(pitch-pitchT)<2e-4)pitch=pitchT;
   const base=cam.position.clone(),off=base.clone().sub(look);
   const rot=new T.Matrix4().makeRotationY(yaw);off.applyMatrix4(rot);off.y+=pitch*off.length();off.multiplyScalar(1/zoom);
   const px=reduce?0:parallax.x*.35,py=reduce?0:parallax.y*.2;
-  const camPos=look.clone().add(off);
+  const lookP=look.clone().add(pan),camPos=lookP.clone().add(off);
   const right=new T.Vector3().crossVectors(off.clone().normalize(),new T.Vector3(0,1,0)).normalize();
   camPos.addScaledVector(right,-px);camPos.y+=py;
-  const realPos=cam.position.clone();cam.position.copy(camPos);cam.lookAt(look);cam.updateProjectionMatrix();
+  const realPos=cam.position.clone();cam.position.copy(camPos);cam.lookAt(lookP);cam.updateProjectionMatrix();
   // door
   doorAmt+=((mode==="entrance"&&hover==="door"?.18:0)+doorOpen*1.5-doorAmt)*Math.min(1,dt*4);
   {const dT=(mode==="entrance"&&hover==="door"?.18:0)+doorOpen*1.5;if(Math.abs(dT-doorAmt)<2e-3)doorAmt=dT}

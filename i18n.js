@@ -175,7 +175,7 @@ const D={
 "entry.explore":{zh:"看看門口",en:"Explore the entrance",th:"ชมทางเข้า"},
 "entry.enter":{zh:"進入實驗室",en:"Enter the lab",th:"เข้าห้องแล็บ"},
 "hint.k":{zh:"Tips",en:"Tips",th:"Tips"},
-"hint.t":{zh:"點任一塊標示牌或物件，就能打開那個主題；拖曳可以轉動視角，滾輪或雙指可以放大，← → 逐一參觀，Esc 回到房間。",en:"Click any sign or object to open that topic. Drag to look around, scroll or pinch to zoom, use ← → to tour, Esc to step back.",th:"คลิกป้ายหรือวัตถุใดก็ได้เพื่อเปิดหัวข้อนั้น ลากเพื่อหมุนมุมมอง เลื่อนลูกกลิ้งหรือใช้สองนิ้วเพื่อซูม ใช้ ← → เพื่อเดินชม และ Esc เพื่อกลับ"},
+"hint.t":{zh:"點任一塊標示牌或物件，就能打開那個主題；拖曳可以轉動視角，滾輪或雙指可以放大、雙指移動可平移畫面，← → 逐一參觀，Esc 回到房間。",en:"Click any sign or object to open that topic. Drag to look around, scroll or pinch to zoom (two fingers or right-drag to pan), use ← → to tour, Esc to step back.",th:"คลิกป้ายหรือวัตถุใดก็ได้เพื่อเปิดหัวข้อนั้น ลากเพื่อหมุนมุมมอง เลื่อนลูกกลิ้งหรือใช้สองนิ้วเพื่อซูมและเลื่อนภาพ ใช้ ← → เพื่อเดินชม และ Esc เพื่อกลับ"},
 "cap.all":{zh:"總覽",en:"Overview",th:"ภาพรวม"},
 "cap.open":{zh:"打開",en:"Open",th:"เปิด"},
 "badge":{zh:"OPEN TO WORK · AI 導入 · AI AGENT · ",en:"OPEN TO WORK · AI ADOPTION · AI AGENT · ",th:"OPEN TO WORK · AI · AI AGENT · "},

@@ -30,6 +30,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--body)}
 a{color:var(--amber)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.top .logo,.top .btn,#sw button,#sw a{white-space:nowrap}.top .logo{flex:none}.top .r{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+@media(max-width:380px){.top{gap:8px}.top .r{gap:6px}.top .btn{padding-left:10px;padding-right:10px}#sw button,#sw a{padding-left:7px;padding-right:7px}}
 .top .logo{font:600 18px var(--display);text-decoration:none;color:var(--ink)}
 .top .r{display:flex;gap:10px;align-items:center}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
