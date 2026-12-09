@@ -277,8 +277,24 @@ const fill=new T.PointLight(0x8fb6ff,.18,30);fill.position.set(9,5,9);scene.add(
 
 /* ================= camera & views ================= */
 const narrow=()=>innerWidth/innerHeight<.85;
+/* portrait screens: frame the whole entrance (HB name, AI Lab sign, door down to the floor) in the strip
+   between the header and the intro card, so the card never hides half of the door */
+const shortLand=()=>innerWidth>innerHeight&&innerHeight<500;
+function entranceFit(){
+  const W=innerWidth,H=innerHeight,N=narrow(),fov=N?52:40,t=Math.tan(fov*Math.PI/360),a=W/H;
+  const hdr=document.getElementById("hdr"),card=document.querySelector("#entryUI .head.card"),acts=document.querySelector("#entryUI .acts");
+  const top=(hdr&&hdr.offsetHeight?hdr.offsetTop+hdr.offsetHeight:56)+6;
+  // free area: beside the card when the card sits on the left, otherwise above it
+  let x0=8,x1=W-8,y0=top,y1=H-8;
+  if(!N&&card&&card.offsetWidth&&card.offsetLeft+card.offsetWidth<W*.62){x0=card.offsetLeft+card.offsetWidth+12;if(acts&&acts.offsetWidth&&acts.offsetLeft+acts.offsetWidth>x0)x0=acts.offsetLeft+acts.offsetWidth+12}
+  else{y1=card&&card.offsetHeight?card.offsetTop-10:H*.5;if(y1-y0<H*.18)y1=y0+H*.18}
+  // world box to show: floor .. top of the name; the name sits above the door on portrait, to its left otherwise
+  const bx0=N?-63.3:-64.4,bx1=N?-56.7:-57.5,by0=-.3,by1=N?8.75:7.1;
+  const D=Math.max(H*(by1-by0)/(2*t*(y1-y0)),W*(bx1-bx0)/(2*t*a*(x1-x0)*.94));
+  const Y=(by0+by1)/2-D*t*(1-(y0+y1)/H),X=(bx0+bx1)/2-D*t*a*((x0+x1)/W-1);
+  return {pos:new T.Vector3(X,Y,D),look:new T.Vector3(X,Y,0),fov}}
 const views={
-  entrance:()=>({pos:new T.Vector3(narrow()?-60:-63.6,3.0,narrow()?24:17.5),look:new T.Vector3(narrow()?-60:-63.6,3.0,0),fov:narrow()?52:38}),
+  entrance:()=>narrow()||shortLand()?entranceFit():{pos:new T.Vector3(-63.6,3.0,17.5),look:new T.Vector3(-63.6,3.0,0),fov:38},
   room:()=>({pos:narrow()?new T.Vector3(24,13,24):new T.Vector3(15.5,8.6,15.5),look:narrow()?new T.Vector3(4.6,1.2,4.6):new T.Vector3(4.4,1.9,4.4),fov:narrow()?50:34})
 };
 
@@ -466,7 +482,12 @@ cv.addEventListener("pointerup",e=>{
 cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
 
 /* resize */
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(fx)fx.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(camT>=1){const v=mode==="entrance"||mode==="loading"?views.entrance():active?stationView(active):views.room();cam.position.copy(v.pos);look.copy(v.look);cam.fov=v.fov;camTo=v}}
+/* the topic links in the header are dropped (site map still has them) whenever they would push the right-hand buttons off-screen */
+function fitHdr(){const h=$("hdr"),n=$("hdrNav"),r=h&&h.querySelector(".right");if(!h||!n||!r)return;h.classList.remove("nonav");
+  if(getComputedStyle(n).display==="none")return;const a=n.getBoundingClientRect(),b=r.getBoundingClientRect(),l=h.querySelector(".logo").getBoundingClientRect();
+  if(b.right>innerWidth-4||a.right>b.left-8||a.left<l.right+8)h.classList.add("nonav")}
+addEventListener("load",fitHdr);setTimeout(fitHdr,1500);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHdr);
+function resize(){fitHdr();const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(fx)fx.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(camT>=1){const v=mode==="entrance"||mode==="loading"?views.entrance():active?stationView(active):views.room();cam.position.copy(v.pos);look.copy(v.look);cam.fov=v.fov;camTo=v}}
 addEventListener("resize",resize);
 
 /* clock */
@@ -624,6 +645,7 @@ function motionPost(dt){
   if(fine&&cur.matches(":not(.ui)"))setCur(overCv?want:"");
 }
 
+{const c=document.querySelector("#entryUI .head.card");if(c&&window.ResizeObserver){let rt=0;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(mode==="entrance"&&(narrow()||shortLand())&&camT>=1&&enterP<.002&&enterPT===0)flyTo(views.entrance(),.5)},120)}).observe(c)}}
 /* ================= boot ================= */
 const startHash=(window.__startHash||location.hash||"").slice(1);
 resize();
