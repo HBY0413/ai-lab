@@ -16,7 +16,7 @@ document.documentElement.dataset.lang=lang;
 
 const D={
 /* ---------- carousel / home ---------- */
-"title":{zh:"AI 應用實驗室",en:"AI Application Lab",th:"ห้องแล็บแอปพลิเคชัน AI"},
+"title":{zh:"HB · AI Product Builder 作品集｜AI Lab",en:"HB · AI Product Builder Portfolio | AI Lab",th:"HB · พอร์ตโฟลิโอ AI Product Builder | AI Lab"},
 "tabs.aria":{zh:"主題",en:"Topics",th:"หัวข้อ"},
 "status.connecting":{zh:"正在連接 AI…",en:"Connecting to AI…",th:"กำลังเชื่อมต่อ AI…"},
 "status.on":{zh:"AI 已連線：實驗台會即時呼叫 Claude",en:"AI connected: the benches call Claude live",th:"เชื่อมต่อ AI แล้ว: แต่ละสถานีทดลองเรียกใช้ Claude แบบเรียลไทม์"},
