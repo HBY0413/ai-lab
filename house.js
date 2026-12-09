@@ -26,18 +26,20 @@ const tt=(k,v)=>window.I18N?I18N.t(k,v):k;
 ST.forEach(s=>{const nm=window.I18N&&I18N.station(s.id);if(nm){s.label=nm[0];s.nav=nm[1]}const LIST=(typeof EXPS!=="undefined")?EXPS:[];const x=LIST.find(e=>e.id===s.id);s.title=x?x.title:tt("demo1.t");s.no=x?"EXP-"+String(LIST.indexOf(x)+1).padStart(2,"0"):"DEMO";s.facet=x?x.facet:tt("demos.eyebrow")});
 
 /* ---------------- renderer ---------------- */
-const stage=$("stage"),renderer=new T.WebGLRenderer({antialias:true});
+// some phones refuse a WebGL context even when the check above passes: fall back to the plain carousel instead of a frozen page
+const stage=$("stage");let renderer;try{renderer=new T.WebGLRenderer({antialias:true})}catch(e){document.body.classList.remove("house");return}
 renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true; // static scene: bake shadows, refresh only when something that casts them moves
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 stage.appendChild(renderer.domElement);
 const cv=renderer.domElement;
 // light overlay layer for the drifting dust: redrawing ~170 points is nearly free, so the heavy scene below can idle slowly
-const fx=new T.WebGLRenderer({alpha:true,antialias:false});fx.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));fx.setClearColor(0x000000,0);
+// optional: if a phone won't give a second WebGL context, the dust simply joins the main scene
+let fx=null;try{fx=new T.WebGLRenderer({alpha:true,antialias:false});fx.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));fx.setClearColor(0x000000,0);
 fx.outputEncoding=T.sRGBEncoding;fx.toneMapping=T.ACESFilmicToneMapping;fx.toneMappingExposure=1.15;
-Object.assign(fx.domElement.style,{position:"absolute",inset:"0",pointerEvents:"none"});fx.domElement.setAttribute("aria-hidden","true");stage.appendChild(fx.domElement);
-const fxScene=new T.Scene();
-const scene=new T.Scene();scene.background=new T.Color(0x0B0C0E);scene.fog=new T.Fog(0x0B0C0E,22,48);fxScene.fog=scene.fog;
+Object.assign(fx.domElement.style,{position:"absolute",inset:"0",pointerEvents:"none"});fx.domElement.setAttribute("aria-hidden","true");stage.appendChild(fx.domElement)}catch(e){fx=null}
+const scene=new T.Scene();scene.background=new T.Color(0x0B0C0E);scene.fog=new T.Fog(0x0B0C0E,22,48);
+const fxScene=fx?new T.Scene():scene;if(fx)fxScene.fog=scene.fog;
 const cam=new T.PerspectiveCamera(34,1,.1,200);
 
 /* ---------------- helpers ---------------- */
@@ -429,7 +431,7 @@ cv.addEventListener("pointerup",e=>{
 cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
 
 /* resize */
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);fx.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(camT>=1){const v=mode==="entrance"||mode==="loading"?views.entrance():active?stationView(active):views.room();cam.position.copy(v.pos);look.copy(v.look);cam.fov=v.fov;camTo=v}}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(fx)fx.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(camT>=1){const v=mode==="entrance"||mode==="loading"?views.entrance():active?stationView(active):views.room();cam.position.copy(v.pos);look.copy(v.look);cam.fov=v.fov;camTo=v}}
 addEventListener("resize",resize);
 
 /* clock */
@@ -484,7 +486,7 @@ function frame(now){
   // dust layer: 30 fps on its own, and in lockstep with the scene whenever the scene redraws
   if(fxDue||(!reduce&&now-lastDust>=33)){
     if(!reduce){const dd=Math.min(.1,(now-lastDust)/1000);driftDust(dustRoom,dd);driftDust(dustDoor,dd)}
-    lastDust=now;fxDue=false;fx.render(fxScene,cam);
+    lastDust=now;fxDue=false;if(fx)fx.render(fxScene,cam);
   }
   cam.position.copy(realPos);
   requestAnimationFrame(frame);
