@@ -329,7 +329,11 @@ let mode="loading",active=null,focus=0,yaw=0,pitch=0,yawT=0,pitchT=0;
 const panel=$("panel"),pbody=$("pbody"),veil=$("veil");
 let openSlide=null,openHome=null;
 function setNav(id){document.querySelectorAll("#hdr nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===id))}
-function showCap(i){focus=(i+ST.length)%ST.length;const s=ST[focus];$("capN").textContent=`${String(focus+1).padStart(2,"0")}/${String(ST.length).padStart(2,"0")} · ${s.no}`;$("capT").textContent=s.title;}
+/* touring with ← → zooms into one station; "Overview" (or Esc / tapping empty space) brings back the whole room */
+let touring=false,capOff=false;
+function tourTo(i){showCap(i);touring=true;$("cap").classList.add("touring");const v=stationView(ST[focus].id,true);fadeOccluders(ST[focus].id,v);flyTo(v,.9)}
+function toOverview(){touring=false;$("cap").classList.remove("touring");yawT=0;pitchT=0;zoomT=1;fadeOccluders(null,null);flyTo(views.room(),1)}
+function showCap(i){focus=(i+ST.length)%ST.length;const s=ST[focus];$("capN").innerHTML=`${String(focus+1).padStart(2,"0")}/${String(ST.length).padStart(2,"0")}<i> · ${s.no}</i>`;$("capT").textContent=s.title;}
 /* every case opens at its first block (01), whatever was scrolled or jumped to before */
 function toTop(){const reset=()=>{pbody.scrollTop=0;pbody.querySelectorAll(".wrap,.slide,.bench").forEach(n=>{n.scrollTop=0})};reset();requestAnimationFrame(reset);setTimeout(reset,120);setTimeout(reset,700)}
 function openStation(id,{fly=true}={}){
@@ -348,7 +352,7 @@ function openStation(id,{fly=true}={}){
 function closePanel(back=true){
   if(openSlide){track.insertBefore(openSlide,openHome);openSlide=null}
   panel.classList.remove("on");document.body.classList.remove("popen");setTimeout(setStage,0);
-  if(back&&active){active=null;setNav(null);flyTo(views.room());fadeOccluders(null,null);$("cap").classList.remove("hide");try{history.replaceState(null,"","#room")}catch(e){}}
+  if(back&&active){active=null;setNav(null);touring=false;$("cap").classList.remove("touring");flyTo(views.room());fadeOccluders(null,null);$("cap").classList.remove("hide");try{history.replaceState(null,"","#room")}catch(e){}}
 }
 function enterRoom(fast){
   if(mode==="room"||finishing)return;
@@ -366,10 +370,11 @@ $("pclose").addEventListener("click",()=>closePanel(true));
 $("enterBtn2").addEventListener("click",enterRoom);
 $("doorBadge").addEventListener("click",enterRoom);
 
-$("logo").addEventListener("click",()=>{if(mode==="room")closePanel(true)});
+$("logo").addEventListener("click",()=>{if(mode!=="room")return;if(openSlide||active)closePanel(true);else toEntrance()});
 showCap(0);
-$("capPrev").addEventListener("click",()=>{showCap(focus-1);{const v=stationView(ST[focus].id,true);fadeOccluders(ST[focus].id,v);flyTo(v,.9)}});
-$("capNext").addEventListener("click",()=>{showCap(focus+1);{const v=stationView(ST[focus].id,true);fadeOccluders(ST[focus].id,v);flyTo(v,.9)}});
+$("capPrev").addEventListener("click",()=>tourTo(focus-1));
+$("capNext").addEventListener("click",()=>tourTo(focus+1));
+$("capAll").addEventListener("click",toOverview);
 $("capGo").addEventListener("click",()=>openStation(ST[focus].id,{fly:false}));
 $("hintX").addEventListener("click",()=>$("hint").remove());
 /* drag the Tips card anywhere; it stays inside the window */
@@ -388,7 +393,7 @@ nav.innerHTML=ST.map(s=>`<button type="button" data-id="${s.id}">${s.nav}</butto
 nav.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;go(b.dataset.id)});
 function go(id){if(mode!=="room"){pending=id;enterRoom();return}id==="home"?openStation("home",{fly:false}):openStation(id)}
 let pending=null;
-$("menuList").innerHTML=ST.map((s,i)=>`<li><button type="button" data-id="${s.id}"><span>${String(i+1).padStart(2,"0")}</span><div><b>${s.label}</b><small>${s.no} · ${s.title}</small></div></button></li>`).join("")+`<li><button type="button" data-id="home"><span>00</span><div><b>${tt("menu.about")}</b><small>${tt("menu.aboutSub")}</small></div></button></li><li><button type="button" data-id="door"><span>←</span><div><b>${tt("menu.door")}</b><small>${tt("menu.doorSub")}</small></div></button></li>`;
+$("menuList").innerHTML=ST.map((s,i)=>`<li><button type="button" data-id="${s.id}"><span>${String(i+1).padStart(2,"0")}</span><div><b>${s.label}</b><small>${s.no} · ${s.title}</small></div></button></li>`).join("")+`<li><button type="button" data-id="home"><span>00</span><div><b>${tt("menu.about")}</b><small>${tt("menu.aboutSub")}</small></div></button></li><li><a class="mlink" href="profile.html"><span>↗</span><div><b>${tt("card.quick")}</b><small>${tt("menu.quickSub")}</small></div></a></li><li><button type="button" data-id="door"><span>←</span><div><b>${tt("menu.door")}</b><small>${tt("menu.doorSub")}</small></div></button></li>`;
 $("menuBtn").addEventListener("click",()=>$("menuOv").classList.add("on"));
 $("menuX").addEventListener("click",()=>$("menuOv").classList.remove("on"));
 $("menuList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("menuOv").classList.remove("on");b.dataset.id==="door"?toEntrance():go(b.dataset.id)});
@@ -398,11 +403,11 @@ document.getElementById("index").addEventListener("click",e=>{const a=e.target.c
 document.addEventListener("keydown",e=>{
   if($("menuOv").classList.contains("on")){if(e.key==="Escape")$("menuOv").classList.remove("on");return}
   if(e.target.closest&&e.target.closest("input,textarea,select"))return;
-  if(e.key==="Escape"){if(openSlide||active){closePanel(true);e.preventDefault()}return}
+  if(e.key==="Escape"){if(openSlide||active){closePanel(true);e.preventDefault()}else if(mode==="room"&&touring){toOverview();e.preventDefault()}return}
   if(mode==="entrance"&&(e.key==="Enter"||e.key==="ArrowRight")){enterRoom();return}
   if(mode!=="room"||openSlide)return;
-  if(e.key==="ArrowRight"){showCap(focus+1);{const v=stationView(ST[focus].id,true);fadeOccluders(ST[focus].id,v);flyTo(v,.9)};e.stopImmediatePropagation()}
-  else if(e.key==="ArrowLeft"){showCap(focus-1);{const v=stationView(ST[focus].id,true);fadeOccluders(ST[focus].id,v);flyTo(v,.9)};e.stopImmediatePropagation()}
+  if(e.key==="ArrowRight"){tourTo(focus+1);e.stopImmediatePropagation()}
+  else if(e.key==="ArrowLeft"){tourTo(focus-1);e.stopImmediatePropagation()}
   else if(e.key==="Enter"&&!(e.target.closest&&e.target.closest("button,a"))){openStation(ST[focus].id,{fly:false})}
   else if(/^[1-9]$/.test(e.key)){openStation(ST[+e.key-1].id)}
 },true);
@@ -440,7 +445,7 @@ cv.addEventListener("pointerup",e=>{
   if(wasDrag)return;
   const id=pick(e);
   if(mode==="entrance"&&id==="door"){enterRoom();return}
-  if(mode==="room"){if(id){if(active===id&&openSlide)return;openStation(id)}else if(openSlide)closePanel(true)}
+  if(mode==="room"){if(id){if(active===id&&openSlide)return;openStation(id)}else if(openSlide)closePanel(true);else if(touring)toOverview()}
 });
 cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
 
@@ -467,6 +472,7 @@ function frame(now){
   {const f=Math.min(1,dt*(down?16:5));yaw+=(yawT-yaw)*f;pitch+=(pitchT-pitch)*f}
   if(!down&&!pinch){const k=active?Math.pow(.9,dt*60):(mode==="room"?1:Math.pow(.995,dt*60));yawT*=k;pitchT*=k;if(active)zoomT=1+(zoomT-1)*Math.pow(.9,dt*60);if(Math.abs(yawT)<2e-4)yawT=0;if(Math.abs(pitchT)<2e-4)pitchT=0;if(zoomT-1<1e-3)zoomT=1}
   zoom+=(zoomT-zoom)*Math.min(1,dt*6);if(Math.abs(zoom-zoomT)<1e-3)zoom=zoomT;
+  {const off=mode==="room"&&!active&&(touring||zoomT>1.02||Math.abs(yawT)>.03||Math.abs(pitchT)>.03);if(off!==capOff){capOff=off;$("cap").classList.toggle("touring",off)}}
   if(Math.abs(yaw-yawT)<2e-4)yaw=yawT;if(Math.abs(pitch-pitchT)<2e-4)pitch=pitchT;
   const base=cam.position.clone(),off=base.clone().sub(look);
   const rot=new T.Matrix4().makeRotationY(yaw);off.applyMatrix4(rot);off.y+=pitch*off.length();off.multiplyScalar(1/zoom);

@@ -293,3 +293,16 @@ body.focused #entryUI:not(.hide) .acts{animation:focusIn 1.1s 1.2s both}
   #entryUI .head.card .cm b{font-size:14px}
   #entryUI .head.card .cm span{font-size:10.5px;line-height:1.35}
 }
+
+/* "Overview" button: only while touring station by station */
+#cap .all{font-weight:500}
+#cap:not(.touring) .all{display:none}
+
+#capN i{font-style:normal}
+#menuList a.mlink{text-decoration:none}
+#menuOv li a.mlink{display:flex;gap:14px;align-items:baseline;width:100%;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.1);color:inherit;text-align:left;padding:14px 0;cursor:pointer}
+#menuOv li a.mlink span{font:500 12px "Jost";color:#8F99A6;min-width:26px}
+#menuOv li a.mlink b{font:300 24px "Jost","Noto Sans TC",sans-serif}
+#menuOv li a.mlink small{display:block;color:#8F99A6;font:400 13px "Jost","Noto Sans TC",sans-serif}
+#menuOv li a.mlink:hover b{color:#F2814E}
+@media (max-width:520px){#capN i{display:none}#cap{gap:8px;padding:8px 10px}#cap button{padding:8px 12px}}

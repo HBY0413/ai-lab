@@ -176,6 +176,7 @@ const D={
 "entry.enter":{zh:"進入實驗室",en:"Enter the lab",th:"เข้าห้องแล็บ"},
 "hint.k":{zh:"Tips",en:"Tips",th:"Tips"},
 "hint.t":{zh:"點任一塊標示牌或物件，就能打開那個主題；拖曳可以轉動視角，滾輪或雙指可以放大，← → 逐一參觀，Esc 回到房間。",en:"Click any sign or object to open that topic. Drag to look around, scroll or pinch to zoom, use ← → to tour, Esc to step back.",th:"คลิกป้ายหรือวัตถุใดก็ได้เพื่อเปิดหัวข้อนั้น ลากเพื่อหมุนมุมมอง เลื่อนลูกกลิ้งหรือใช้สองนิ้วเพื่อซูม ใช้ ← → เพื่อเดินชม และ Esc เพื่อกลับ"},
+"cap.all":{zh:"總覽",en:"Overview",th:"ภาพรวม"},
 "cap.open":{zh:"打開",en:"Open",th:"เปิด"},
 "badge":{zh:"OPEN TO WORK · AI 導入 · AI AGENT · ",en:"OPEN TO WORK · AI ADOPTION · AI AGENT · ",th:"OPEN TO WORK · AI · AI AGENT · "},
 "panel.close":{zh:"返回房間 Esc",en:"Back to room  Esc",th:"กลับห้อง Esc"},
@@ -185,6 +186,7 @@ const D={
 "menu.about":{zh:"關於",en:"About",th:"เกี่ยวกับ"},
 "menu.aboutSub":{zh:"8 個實驗總覽與說明",en:"Overview of all 8 experiments",th:"ภาพรวมของ 8 การทดลอง"},
 "menu.door":{zh:"回到門口",en:"Back to the door",th:"กลับไปที่ประตู"},
+"menu.quickSub":{zh:"給趕時間的人：成效、案例、經歷一頁看完",en:"For busy readers: results, projects and experience on one page",th:"สำหรับคนรีบ: ผลลัพธ์ ผลงาน และประสบการณ์ในหน้าเดียว"},
 "menu.doorSub":{zh:"重新走一次入口",en:"Walk in again",th:"เดินเข้ามาใหม่อีกครั้ง"},
 "lang.aria":{zh:"切換語言",en:"Change language",th:"เปลี่ยนภาษา"},
 /* vision page */
