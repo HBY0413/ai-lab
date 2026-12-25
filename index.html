@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HB · AI Product Builder 作品集｜AI Lab</title>
-<meta name="description" content="HB 的 AI Product Builder 作品集：8 個做到上線的 AI 產品案例，附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
+<meta name="description" content="HB 的 AI Product Builder 作品集：5 個 AI 應用案例（含 1 個影像檢測概念驗證），附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HB · AI Product Builder 作品集｜AI Lab">
-<meta property="og:description" content="HB 的 AI Product Builder 作品集：8 個做到上線的 AI 產品案例，附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
+<meta property="og:description" content="HB 的 AI Product Builder 作品集：5 個 AI 應用案例（含 1 個影像檢測概念驗證），附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
 <meta property="og:url" content="https://hby0413.github.io/ai-lab/">
 <meta property="og:image" content="https://hby0413.github.io/ai-lab/ev/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -348,7 +348,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
   <div class="slide" data-id="home" data-label-key="home.label" data-label="首頁" aria-roledescription="slide"><div class="wrap">
     <header class="top" style="padding-top:20px">
       <div class="eyebrow">AI Application Lab · 2026</div>
-      <h1 data-i18n="home.h1">把 AI 用進<em>真實工作流程</em>的 8 個實驗</h1>
+      <h1 data-i18n="home.h1">把 AI 用進<em>真實工作流程</em>的 5 個實驗</h1>
       <p class="lede" data-i18n="home.lede"></p>
       <div class="swipe-hint" data-i18n="home.swipe">← 左右拖曳或滑動切換主題，也可以點下方任一卡片 <b>→</b></div>
       <nav class="index" data-i18n-aria="home.index" id="index"></nav>
@@ -606,8 +606,9 @@ ${i}`,
 }
 ];
 /* experiment numbering = this order: most direct AI-agent application first */
-const EXP_ORDER=["report","manual","kb","maint","cases","gov","build","ocr"];EXPS_ZH.sort((p,q)=>EXP_ORDER.indexOf(p.id)-EXP_ORDER.indexOf(q.id));
-const EXPS=REAL.apply(I18N.localizeExps(EXPS_ZH),I18N.lang);
+const EXP_ORDER=["manual","report","demos","kb","gov"]; /* shown cases; "demos" is the PCB station. Case data not listed here is kept but not rendered. */
+EXPS_ZH.sort((p,q)=>EXP_ORDER.indexOf(p.id)-EXP_ORDER.indexOf(q.id));
+const EXPS=REAL.apply(I18N.localizeExps(EXPS_ZH),I18N.lang).filter(x=>EXP_ORDER.includes(x.id));
 EXPS.forEach(x=>{if(x.evidence&&x.evidence.layers)x.evidence.flat=x.evidence.layers.flatMap(l=>l.imgs)});
 
 /* ---------- AI connection ---------- */
@@ -628,8 +629,8 @@ setStatus(false);
 
 /* ---------- render ---------- */
 const idx=document.getElementById("index"),track=document.getElementById("track");
-function renderAll(){EXPS.forEach((x,n)=>{
-  const no=String(n+1).padStart(2,"0");
+function renderAll(){EXPS.forEach(x=>{
+  const no=String(EXP_ORDER.indexOf(x.id)+1).padStart(2,"0");
   idx.insertAdjacentHTML("beforeend",`<a class="tile" href="#${x.id}"><span class="no">EXP-${no}</span><span class="facet">${x.facet}</span><b>${x.title}</b><span class="gain">${x.gain}</span></a>`);
   let eff="";
   if(x.effect.type==="bar"){
@@ -647,7 +648,12 @@ function renderAll(){EXPS.forEach((x,n)=>{
     ${blocksHTML(x,eff)}
   </section></div></div>`);
   buildLab(x,document.getElementById("lab-"+x.id));
-});}
+});
+  /* the PCB station is a static slide: put its tile and slide in the same position as in the lab */
+  const after=EXP_ORDER[EXP_ORDER.indexOf("demos")+1],pcb=track.querySelector('.slide[data-id="demos"]'),pno=String(EXP_ORDER.indexOf("demos")+1).padStart(2,"0");
+  pcb.dataset.no=pno;track.insertBefore(pcb,track.querySelector(`.slide[data-id="${after}"]`));
+  idx.querySelector(`a[href="#${after}"]`).insertAdjacentHTML("beforebegin",`<a class="tile" href="#demos"><span class="no">EXP-${pno}</span><span class="facet">${I18N.t("demos.label")}</span><b>${I18N.t("demo1.t")}</b><span class="gain">${I18N.t("demo1.gain")}</span></a>`);
+}
 
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 function labShell(el,title){el.innerHTML=`<div class="lab-bar"><span>${title}</span><span class="live-ind"><i class="led"></i>LIVE LAB</span></div><div class="lab-body"></div>`;return el.querySelector(".lab-body")}

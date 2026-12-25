@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HB · AI Product Builder 作品集</title>
-<meta name="description" content="HB 的 AI Product Builder 作品集：8 個做到上線的 AI 產品案例，附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
+<meta name="description" content="HB 的 AI Product Builder 作品集：5 個 AI 應用案例（含 1 個影像檢測概念驗證），附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HB · AI Product Builder 作品集（1 分鐘重點）">
-<meta property="og:description" content="HB 的 AI Product Builder 作品集：8 個做到上線的 AI 產品案例，附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
+<meta property="og:description" content="HB 的 AI Product Builder 作品集：5 個 AI 應用案例（含 1 個影像檢測概念驗證），附實際產出畫面與可操作的實驗台。紀錄簡報 1 天 → 30 分、月會簡報半天 → 15 分。">
 <meta property="og:url" content="https://hby0413.github.io/ai-lab/profile.html">
 <meta property="og:image" content="https://hby0413.github.io/ai-lab/ev/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -134,28 +134,19 @@ const TILES={
 const ROWS={
  zh:[["manual","AI 升級／保養紀錄簡報產生器","現場只帶截圖回來，回公司要回想每張圖在做什麼、再手打或剪貼舊簡報，一份一整天","1 天 → 30 分鐘"],
      ["report","AI 部門月會報告產生器","每月手動撈資料、算人天、逐頁排簡報","17 頁月報簡報：半天 → 15 分鐘＋核對明細"],
+     ["demos","PCB 外觀瑕疵 AI 檢測站（概念驗證）","產線瑕疵樣本少，很難收集到大量不良品影像","只用良品訓練異常偵測，熱力圖與門檻值可直接操作"],
      ["gov","AI 導入的五層治理","資料不能隨意外送，AI 導入卡在資安","治理寫進每支 Skill，主管同意下完成驗證"],
-     ["kb","AI 部門 FAQ 問答助手","答案散在同事腦中與 SharePoint，新人找不到","有出處的回答，只讀不寫"],
-     ["cases","AI 歷史案子學習稽核","同樣的錯誤反覆發生，經驗沒變成規則","跨客戶找出重複模式，規則由人決定"],
-     ["maint","AI 產出檔案存放規範","AI 產出散落、命名不一、分不出是否 AI 生成","單一出口、統一命名、不覆蓋"],
-     ["ocr","AI 協作開發的國際服道具辨識工具","亞洲玩家看不懂英文道具，拼錯就查不到","打字或掃描畫面都能查到中文資料"],
-     ["build","用 AI 開發的其他作品","想法多但沒有工程團隊","3 個可直接開啟的作品（3D 遊戲、網頁、工具）"]],
+     ["kb","AI 部門 FAQ 問答助手","答案散在同事腦中與 SharePoint，新人找不到","有出處的回答，只讀不寫"]],
  en:[["manual","AI upgrade/maintenance record deck generator","Engineers return with only screenshots, then spend a day recalling what each one showed and retyping it","1 day → 30 min"],
      ["report","AI monthly department report generator","Pulling data, counting person-days and building slides by hand every month","17-slide monthly deck: half a day → 15 min + audit workbook"],
+     ["demos","PCB defect AI inspection station (proof of concept)","Defects are rare on a line, so bad-part images are hard to collect","Anomaly detection trained on good parts only; heatmap and threshold you can try"],
      ["gov","Five-layer governance for AI adoption","Data couldn't leave freely, so AI adoption stalled on security","Governance built into every skill; validated with manager approval"],
-     ["kb","AI department FAQ assistant","Answers lived in people's heads and SharePoint; new staff couldn't find them","Cited answers, read-only by design"],
-     ["cases","AI learning audit of past projects","The same mistakes kept recurring and never became rules","Recurring patterns found across clients; people decide the rules"],
-     ["maint","AI output filing rules","AI outputs scattered, inconsistently named, AI-made files indistinguishable","One output location, one naming rule, no overwrites"],
-     ["ocr","AI-built item finder for international game servers","Asian players couldn't read English items; one typo and search failed","Type or scan the screen to get item details in Chinese"],
-     ["build","Other projects built with AI","Plenty of ideas, no engineering team","3 projects you can open (3D game, web, tool)"]],
+     ["kb","AI department FAQ assistant","Answers lived in people's heads and SharePoint; new staff couldn't find them","Cited answers, read-only by design"]],
  th:[["manual","ตัวสร้างสไลด์บันทึกอัปเกรด/บำรุงรักษาด้วย AI","กลับมาพร้อมภาพหน้าจออย่างเดียว ต้องนึกว่าแต่ละภาพทำอะไรแล้วพิมพ์ใหม่ ใช้เวลาทั้งวัน","1 วัน → 30 นาที"],
      ["report","ตัวสร้างรายงานประชุมประจำเดือนด้วย AI","ต้องดึงข้อมูล คำนวณ man-day และทำสไลด์เองทุกเดือน","สไลด์รายงาน 17 หน้า: ครึ่งวัน → 15 นาที + Excel ตรวจสอบ"],
+     ["demos","สถานีตรวจจับตำหนิ PCB ด้วย AI (พิสูจน์แนวคิด)","ชิ้นงานเสียมีน้อย จึงเก็บภาพตัวอย่างได้ยาก","ฝึกตรวจจับความผิดปกติจากชิ้นงานดีเท่านั้น ปรับค่าเกณฑ์และดู heatmap ได้จริง"],
      ["gov","การกำกับดูแล 5 ชั้นสำหรับการนำ AI มาใช้","ส่งข้อมูลออกไม่ได้ การนำ AI มาใช้ติดเรื่องความปลอดภัย","ฝังการกำกับดูแลในทุก Skill และทดสอบภายใต้การอนุมัติของหัวหน้า"],
-     ["kb","ผู้ช่วย AI ตอบคำถาม FAQ ของแผนก","คำตอบอยู่ในหัวคนและ SharePoint พนักงานใหม่หาไม่เจอ","ตอบพร้อมแหล่งที่มา อ่านอย่างเดียว"],
-     ["cases","AI ตรวจสอบเพื่อเรียนรู้จากโปรเจกต์ในอดีต","ความผิดพลาดเดิมเกิดซ้ำและไม่กลายเป็นกฎ","พบรูปแบบซ้ำข้ามลูกค้า ให้คนตัดสินใจเรื่องกฎ"],
-     ["maint","กฎการจัดเก็บไฟล์ที่สร้างด้วย AI","ไฟล์ AI กระจัดกระจาย ชื่อไม่เหมือนกัน แยกไม่ออกว่า AI สร้าง","จุดจัดเก็บเดียว ตั้งชื่อแบบเดียว ไม่เขียนทับ"],
-     ["ocr","ตัวช่วยค้นหาไอเท็มเซิร์ฟเวอร์อินเตอร์ที่พัฒนาด้วย AI","ผู้เล่นเอเชียอ่านไอเท็มภาษาอังกฤษไม่ออก พิมพ์ผิดก็ค้นไม่เจอ","พิมพ์หรือสแกนหน้าจอเพื่อดูข้อมูลภาษาจีน"],
-     ["build","ผลงานอื่นที่พัฒนาด้วย AI","มีไอเดียมากแต่ไม่มีทีมวิศวกร","3 ผลงานที่เปิดใช้ได้จริง (เกม 3D, เว็บ, เครื่องมือ)"]]
+     ["kb","ผู้ช่วย AI ตอบคำถาม FAQ ของแผนก","คำตอบอยู่ในหัวคนและ SharePoint พนักงานใหม่หาไม่เจอ","ตอบพร้อมแหล่งที่มา อ่านอย่างเดียว"]]
 };
 const TL={
  zh:[["現職 · 1 年多","IT 服務業｜資料工程 → AI 導入","資料品質檢核專案、Tableau 儀表板與教育訓練；2026 年 9 月起負責團隊的生成式 AI 導入，5 個 AI 自動化流程（Skill）上線並規劃五層治理。"],
@@ -175,15 +166,15 @@ const TL={
      ["จุดเริ่มต้น","บูรณาการระบบฮาร์ดแวร์","จากพื้นฐานด้านการออกแบบสู่งาน SI ฮาร์ดแวร์ แล้วต่อไปยังระบบ ข้อมูล และ AI"]]
 };
 const COLS={
- zh:[["AI 導入",["Agent Skill 設計與上線","需求盤點、找出值得自動化的作業","治理：去識別化、只讀、人工確認","PoC 迭代與成效量測"]],["資料",["SQL、Python（pandas）","Tableau、Power BI、OpenText BVD","資料品質檢核與核對明細","報表與簡報自動化"]],["系統",["Windows Server、網路、機房維運","API 資料串接","SharePoint 導入","權限控管與稽核支援"]],["協作",["需求訪談與跨部門導入","客戶第一線窗口","教育訓練與推廣","中文・英文讀寫"]]],
- en:[["AI adoption",["Agent skill design and rollout","Finding the work worth automating","Governance: de-identification, read-only, human sign-off","PoC iteration and impact measurement"]],["Data",["SQL, Python (pandas)","Tableau, Power BI, OpenText BVD","Data-quality checks and audit lists","Report and deck automation"]],["Systems",["Windows Server, networks, server rooms","API data integration","SharePoint rollout","Access control and audit support"]],["Working with people",["Requirement interviews, cross-team rollout","First-line client contact","Training and adoption","Chinese · English (reading/writing)"]]],
- th:[["การนำ AI มาใช้",["ออกแบบและเปิดใช้ Agent Skill","ค้นหางานที่ควรทำให้อัตโนมัติ","กำกับดูแล: ปกปิดข้อมูล อ่านอย่างเดียว ให้คนยืนยัน","ทำ PoC ซ้ำและวัดผล"]],["ข้อมูล",["SQL, Python (pandas)","Tableau, Power BI, OpenText BVD","ตรวจคุณภาพข้อมูลและรายการตรวจสอบ","ทำรายงานและสไลด์อัตโนมัติ"]],["ระบบ",["Windows Server เครือข่าย ห้องเซิร์ฟเวอร์","เชื่อมต่อข้อมูลผ่าน API","นำ SharePoint มาใช้","ควบคุมสิทธิ์และสนับสนุนการตรวจสอบ"]],["การทำงานร่วมกัน",["เก็บความต้องการและนำระบบใช้ข้ามแผนก","ผู้ติดต่อด่านแรกกับลูกค้า","อบรมและผลักดันการใช้งาน","จีน · อังกฤษ (อ่าน/เขียน)"]]]
+ zh:[["AI 導入",["Agent Skill 設計與上線","需求盤點、找出值得自動化的作業","治理：去識別化、只讀、人工確認","PoC 迭代與成效量測","OCR 工具開發（AI 協作）"]],["資料",["SQL、Python（pandas）","Tableau、Power BI、OpenText BVD","資料品質檢核與核對明細","報表與簡報自動化"]],["系統",["Windows Server、網路、機房維運","API 資料串接","SharePoint 導入","權限控管與稽核支援"]],["協作",["需求訪談與跨部門導入","客戶第一線窗口","教育訓練與推廣","中文・英文讀寫"]]],
+ en:[["AI adoption",["Agent skill design and rollout","Finding the work worth automating","Governance: de-identification, read-only, human sign-off","PoC iteration and impact measurement","OCR tool building (AI-assisted)"]],["Data",["SQL, Python (pandas)","Tableau, Power BI, OpenText BVD","Data-quality checks and audit lists","Report and deck automation"]],["Systems",["Windows Server, networks, server rooms","API data integration","SharePoint rollout","Access control and audit support"]],["Working with people",["Requirement interviews, cross-team rollout","First-line client contact","Training and adoption","Chinese · English (reading/writing)"]]],
+ th:[["การนำ AI มาใช้",["ออกแบบและเปิดใช้ Agent Skill","ค้นหางานที่ควรทำให้อัตโนมัติ","กำกับดูแล: ปกปิดข้อมูล อ่านอย่างเดียว ให้คนยืนยัน","ทำ PoC ซ้ำและวัดผล","พัฒนาเครื่องมือ OCR (ร่วมกับ AI)"]],["ข้อมูล",["SQL, Python (pandas)","Tableau, Power BI, OpenText BVD","ตรวจคุณภาพข้อมูลและรายการตรวจสอบ","ทำรายงานและสไลด์อัตโนมัติ"]],["ระบบ",["Windows Server เครือข่าย ห้องเซิร์ฟเวอร์","เชื่อมต่อข้อมูลผ่าน API","นำ SharePoint มาใช้","ควบคุมสิทธิ์และสนับสนุนการตรวจสอบ"]],["การทำงานร่วมกัน",["เก็บความต้องการและนำระบบใช้ข้ามแผนก","ผู้ติดต่อด่านแรกกับลูกค้า","อบรมและผลักดันการใช้งาน","จีน · อังกฤษ (อ่าน/เขียน)"]]]
 };
 const pick=o=>o[L]||o.zh;
 document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=t(el.dataset.t));
 document.getElementById("chips").innerHTML=pick(T.chips).map(c=>`<span class="chip">${c}</span>`).join("");
 document.getElementById("tiles").innerHTML=pick(TILES).map(([a,b])=>`<div class="tile"><strong>${a}</strong><span>${b}</span></div>`).join("");
-document.getElementById("rows").innerHTML=pick(ROWS).slice().sort((a,b)=>["report","manual","kb","maint","cases","gov","build","ocr"].indexOf(a[0])-["report","manual","kb","maint","cases","gov","build","ocr"].indexOf(b[0])).map(([id,n,p,g],i)=>`<tr><td class="case"><small>${"EXP-0"+(["report","manual","kb","maint","cases","gov","build","ocr"].indexOf(id)+1)}</small><b>${n}</b></td><td>${p}</td><td class="gain">${g}</td><td class="ev"><a href="index.html#${id}">${t("ev")}</a></td></tr>`).join("");
+document.getElementById("rows").innerHTML=pick(ROWS).slice().sort((a,b)=>["manual","report","demos","kb","gov"].indexOf(a[0])-["manual","report","demos","kb","gov"].indexOf(b[0])).map(([id,n,p,g],i)=>`<tr><td class="case"><small>${"EXP-0"+(["manual","report","demos","kb","gov"].indexOf(id)+1)}</small><b>${n}</b></td><td>${p}</td><td class="gain">${g}</td><td class="ev"><a href="index.html#${id}">${t("ev")}</a></td></tr>`).join("");
 document.getElementById("tl").innerHTML=pick(TL).map(([w,h,d])=>`<div class="it"><div class="when">${w}</div><div><b>${h}</b><p>${d}</p></div></div>`).join("");
 document.getElementById("cols").innerHTML=pick(COLS).map(([h,list])=>`<div class="col"><b>${h}</b><ul>${list.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
 document.getElementById("sw").innerHTML=I18N.switcher();
